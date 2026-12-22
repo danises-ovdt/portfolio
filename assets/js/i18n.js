@@ -6,6 +6,9 @@ window.I18N = {
     hero_eyebrow: 'Game Design Portfolio',
     hero_roles: ['Game Designer', 'Narrative Designer', 'Systems & Mechanics Designer', 'Technical Designer', 'Gameplay Programmer'],
     role_title: 'Game Designer',
+    // Descriptions shown by search engines under the title
+    meta_home: 'Portfolio of Daniel Otero van der Tuuk, Game Designer: game design, narrative, mechanics, technical design and programming.',
+    meta_about: 'About Daniel Otero van der Tuuk, web developer turned game designer: who he is, what he does, honors and awards, and where to find him online.',
     hero_lede: 'I design games end to end: generalist game design, narrative, mechanics, technical design and programming.',
     hero_engines: 'Unity specialist · Comfortable in Unreal Engine',
     hero_cta_projects: 'Explore projects', hero_cta_about: 'About me',
@@ -55,6 +58,8 @@ window.I18N = {
     hero_eyebrow: 'Portfolio de diseño de videojuegos',
     hero_roles: ['Diseñador de videojuegos', 'Diseñador narrativo', 'Diseñador de sistemas y mecánicas', 'Diseñador técnico', 'Programador de jugabilidad'],
     role_title: 'Diseñador de videojuegos',
+    meta_home: 'Portfolio de Daniel Otero van der Tuuk, diseñador de videojuegos: diseño, narrativa, mecánicas, diseño técnico y programación.',
+    meta_about: 'Sobre Daniel Otero van der Tuuk, desarrollador web reconvertido en diseñador de videojuegos: quién es, qué hace, reconocimientos y dónde encontrarlo.',
     hero_lede: 'Diseño juegos de principio a fin: diseño generalista, narrativa, mecánicas, diseño técnico y programación.',
     hero_engines: 'Especialista en Unity · También trabajo con Unreal Engine',
     hero_cta_projects: 'Ver proyectos', hero_cta_about: 'Sobre mí',

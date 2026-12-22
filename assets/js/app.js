@@ -218,7 +218,7 @@
     <section class="hero">
       <div class="hero-bg" aria-hidden="true"><span class="orb o1"></span><span class="orb o2"></span><span class="gridlines"></span></div>
       <div class="wrap hero-inner">
-        <h1 class="hero-name reveal"><span>Daniel Otero</span><span class="thin">van der Tuuk</span></h1>
+        <h1 class="hero-name reveal"><span>Daniel Otero</span> <span class="thin">van der Tuuk</span></h1>
         <p class="hero-role reveal" style="--d:160ms"><span class="role-rot" aria-live="off"></span><span class="caret"></span></p>
         <div class="hero-cta reveal" style="--d:360ms">
           <a class="btn btn--primary" href="#projects">${t('hero_cta_projects')} ${ICONS.arrow}</a>
@@ -771,7 +771,17 @@
     else if (PAGE === 'about') renderAbout();
     else if (PAGE === 'project') renderProject();
     setupReveal(); setupCounters(); onScroll();
-    carryLang();
+    carryLang(); setMeta();
+  }
+  // Search engines: description and canonical address in the current language (addresses come from the hreflang links in each page)
+  function setMeta() {
+    const d = $('meta[name="description"]'), alt = $(`link[rel="alternate"][hreflang="${LANG}"]`);
+    const text = PAGE === 'project' ? tx((byId[body.dataset.project] || {}).tooltip) : t(PAGE === 'about' ? 'meta_about' : 'meta_home');
+    if (d && text) d.content = text;
+    if (!alt) return;
+    let c = $('link[rel="canonical"]');
+    if (!c) { c = document.createElement('link'); c.rel = 'canonical'; document.head.append(c); }
+    c.href = alt.href;
   }
   // Adds ?lang=xx to every internal link so the chosen language survives navigation
   function carryLang() {
