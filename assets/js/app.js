@@ -373,7 +373,7 @@
       const itch = (p.itch ? `<a class="link-itch" href="${p.itch}" target="_blank" rel="noopener">${ICONS.itch}<span>${t('play_itch')}</span></a>` : '')
         + (p.trailer ? `<a class="link-itch link-trailer" href="${p.trailer}" target="_blank" rel="noopener">${ICONS.play}<span>${t('watch_trailer')}</span></a>` : '');
       if (p.build) {
-        const url = p.buildUrl || u(p.build.url);
+        const url = p.buildUrl || (C.buildsUrl ? C.buildsUrl + encodeURIComponent(p.build.name) : u(p.build.url));
         return `<div class="cta-row"><a class="btn btn--primary ${cls}" href="${url}" download="${esc(p.build.name)}">${ICONS.download}<span>${t('download_build')}</span><small>${mb(p.build.size)} · .zip</small></a>${itch}</div>`;
       }
       return `<div class="cta-row"><span class="btn btn--disabled ${cls}" aria-disabled="true">${ICONS.clock}<span>${t('coming_soon')}</span></span>${itch}</div>`;

@@ -14,10 +14,13 @@
     team: [],                         // people on the team; leave empty on solo projects and documents
     roles: [],                        // image = number of the file in dev_screenshots, side = 'left' | 'right'
     artCredit: false,                 // shows the "art by Héctor Rojas Pérez" note
-    buildUrl: null                    // put the public URL of the build here when the site is online (e.g. GitHub Releases)
+    buildUrl: null                    // only if this build is hosted somewhere other than buildsUrl (below)
   }, extra);
 
   window.PORTFOLIO_CONTENT = {
+    // Game downloads: this address + the name of each project's .zip (GitHub → Releases, tag "builds")
+    buildsUrl: 'https://github.com/danises-ovdt/portfolio/releases/download/builds/',
+
     about: {
       intro: {
         es: "Me encantan los videojuegos. Desde pequeño, siempre he tenido curiosidad por saber qué hay detrás de ellos. Me ocurría mientras jugaba: veía algo en el juego y pensaba: \"Mmm, esto está bien, pero creo que podría ser mejor si…\". Por cosas así, al final decidí centrar mis esfuerzos en aprender las disciplinas del desarrollo de videojuegos; de esta forma, podría alimentar esa curiosidad con nuevas ideas y formas de jugar que saliesen directamente de mi cabeza.",
