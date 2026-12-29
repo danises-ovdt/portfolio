@@ -429,7 +429,10 @@ body.scrolled #site-header { background: rgba(var(--bg-rgb), .78); backdrop-filt
 
 /* long descriptions: fade + read more */
 .desc-text { overflow: hidden; transition: max-height .6s var(--ease); }
-.desc-wrap.is-collapsed .desc-text { -webkit-mask-image: linear-gradient(#000 calc(100% - 7em), transparent); mask-image: linear-gradient(#000 calc(100% - 7em), transparent); }
+.desc-wrap.is-collapsed .desc-text { -webkit-mask-image: linear-gradient(#000 calc(100% - var(--fade, 7em)), var(--fade-end, transparent)); mask-image: linear-gradient(#000 calc(100% - var(--fade, 7em)), var(--fade-end, transparent)); }
+.about-copy { --fade: 1.7rem; --fade-end: rgba(0, 0, 0, .22); }
+.about-copy .prose:last-child p:last-child { margin-bottom: 0; }
+.about-copy .desc-more { margin-top: 12px; }
 .desc-more { display: inline-flex; align-items: center; gap: 8px; margin-top: 6px; padding: 9px 18px; border-radius: 999px; border: 1px solid var(--line-strong); background: transparent; color: var(--text); font-weight: 700; font-size: 14px; cursor: pointer; transition: background .25s, color .25s, border-color .25s; }
 .desc-more:hover { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
 .desc-more::after { content: "↓"; font-family: var(--mono); transition: transform .3s var(--ease); }

@@ -314,8 +314,10 @@
         <div class="about-text">
           <p class="eyebrow reveal">${t('about_kicker')}</p>
           <h1 class="display about-name reveal" style="--d:80ms">Daniel Otero <span class="thin">van der Tuuk</span></h1>
-          <div class="prose lead reveal" style="--d:160ms">${paras(A.intro)}</div>
-          <div class="prose reveal" style="--d:220ms">${paras(A.professional)}</div>
+          <div class="about-copy desc-wrap reveal" style="--d:160ms">
+            <div class="desc-text"><div class="prose lead">${paras(A.intro)}</div><div class="prose">${paras(A.professional)}</div></div>
+            <button class="desc-more" type="button" aria-expanded="false" hidden>${t('read_more')}</button>
+          </div>
           <div class="chips reveal" style="--d:280ms" aria-label="${t('about_specialties')}">
             ${I[LANG].specialties.map((s, i) => `<span class="chip" style="--i:${i}">${esc(s)}</span>`).join('')}
           </div>
@@ -344,6 +346,7 @@
         ${A.socials.map(s => `<a class="social social--${s.icon}" href="${s.url}" target="_blank" rel="noopener" data-tip="${esc(s.name)}" aria-label="${esc(s.name)}">${ICONS[s.icon]}</a>`).join('')}
       </div>
     </section>`;
+    bindAboutMore();
   }
 
   /* ---------- PROJECT ---------- */
@@ -552,6 +555,49 @@
 
   // Long descriptions: collapsed with a fade + "Read more" once they pass COLLAPSE_EM (the disclaimer is outside and always visible)
   const COLLAPSE_EM = 28;
+  // About me: if the specialties don't fit on the screen, the text is cut to the first two lines of the second paragraph,
+  // or to fewer lines when that is still too much. The specialties themselves are never cut.
+  function bindAboutMore() {
+    const wrap = $('.about-copy'); if (!wrap) return;
+    const text = $('.desc-text', wrap), btn = $('.desc-more', wrap), chips = $('.about-text .chips'), col = $('.about-text');
+    const MIN_LINES = 3, GAP = 16;
+    const topOf = e => { let y = 0; for (; e; e = e.offsetParent) y += e.offsetTop; return y; };   // ignores the entrance animation
+    let open = false, height = 0;
+    const label = () => { btn.setAttribute('aria-expanded', String(open)); btn.textContent = t(open ? 'read_less' : 'read_more'); };
+    const check = () => {
+      wrap.classList.remove('is-collapsed'); text.style.maxHeight = 'none'; btn.hidden = true;
+      const vh = innerHeight - GAP, end = () => topOf(chips) + chips.offsetHeight;
+      if (end() <= vh) { open = false; label(); return; }                                         // everything fits: no button
+      btn.hidden = false; label();
+      const ps = [...text.querySelectorAll('p')], base = topOf(text), lh = parseFloat(getComputedStyle(ps[0]).lineHeight);
+      const first = topOf(ps[0]) - base, second = topOf(ps[1]) - base, firstLines = Math.round(ps[0].offsetHeight / lh);
+      const spare = text.scrollHeight - (end() - vh);                                             // height left for the text
+      const least = first + MIN_LINES * lh;
+      // With the photo on top (phones) the specialties can't be on the first screen: make name + text + specialties fit in one
+      const room = spare >= least ? spare : spare + topOf(col) - ($('#site-header') || col).offsetHeight - GAP;
+      if (room >= second + 2 * lh) height = second + 2 * lh;
+      else if (room >= second + lh) height = second + lh;
+      else height = first + Math.max(MIN_LINES, Math.min(firstLines, Math.floor((room - first) / lh))) * lh;
+      if (open) return;
+      wrap.classList.add('is-collapsed'); text.style.maxHeight = height + 'px';
+    };
+    btn.addEventListener('click', () => {
+      open = !open; label();
+      wrap.classList.toggle('is-collapsed', !open);
+      text.style.maxHeight = (open ? height : text.scrollHeight) + 'px'; text.offsetHeight;        // starting point of the animation
+      text.style.maxHeight = (open ? text.scrollHeight : height) + 'px';
+      if (!open) { const top = wrap.getBoundingClientRect().top; if (top < 0) scrollBy({ top: top - 140, behavior: reduceMotion ? 'auto' : 'smooth' }); }
+    });
+    check();
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => wrap.isConnected && check());
+    let rt, w = innerWidth;
+    addEventListener('resize', function onResize() {
+      if (!wrap.isConnected) return removeEventListener('resize', onResize);
+      if (innerWidth === w && matchMedia('(hover: none)').matches) return;                        // phone address bar showing/hiding
+      w = innerWidth; clearTimeout(rt); rt = setTimeout(check, 120);
+    });
+  }
+
   function bindReadMore() {
     const wrap = $('.desc-wrap'); if (!wrap) return;
     const text = $('.desc-text', wrap), btn = $('.desc-more', wrap);
