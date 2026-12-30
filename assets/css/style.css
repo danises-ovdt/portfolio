@@ -247,6 +247,7 @@ body.scrolled #site-header { background: rgba(var(--bg-rgb), .78); backdrop-filt
 .social { width: 66px; height: 66px; border-radius: 18px; display: grid; place-items: center; border: 1px solid var(--line-strong); background: var(--surface); transition: transform .3s var(--ease), background .3s, color .3s; }
 .social svg { width: 28px; height: 28px; }
 .social--linkedin:hover { background: #0a66c2; color: #fff; transform: translateY(-4px) rotate(-4deg); }
+.social--github:hover { background: #24292f; color: #fff; transform: translateY(-4px); }
 .social--itch:hover { background: #fa5c5c; color: #fff; transform: translateY(-4px) rotate(4deg); }
 
 /* ---------- project hero ---------- */

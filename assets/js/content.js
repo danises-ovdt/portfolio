@@ -37,6 +37,7 @@
       },
       socials: [
         { name: 'LinkedIn', url: 'https://www.linkedin.com/in/daniel-otero-vdt/', icon: 'linkedin' },
+        { name: 'GitHub', url: 'https://github.com/danises-ovdt', icon: 'github' },
         { name: 'itch.io', url: 'https://raining-pixels.itch.io/', icon: 'itch' }
       ]
     },
