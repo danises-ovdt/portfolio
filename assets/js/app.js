@@ -103,7 +103,7 @@
           <a href="${ROOT}about.html">${t('nav_about')}</a>
           ${C.about.socials.map(s => `<a class="ftr-social" href="${s.url}" target="_blank" rel="noopener" data-tip="${esc(s.name)}" aria-label="${esc(s.name)}">${ICONS[s.icon]}</a>`).join('')}
         </div>
-        <div class="ftr-copy">Daniel Otero van der Tuuk · danieloterovandertuuk.com · ${new Date().getFullYear()}</div>
+        <div class="ftr-copy"><span>Daniel Otero van der Tuuk</span><span class="ftr-dot"> · </span><span class="ftr-site">danieloterovandertuuk.com</span><span> · ${new Date().getFullYear()}</span></div>
       </div>`;
   }
 
