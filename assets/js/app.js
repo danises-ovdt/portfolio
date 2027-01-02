@@ -680,25 +680,69 @@
   // Highlights the section you are reading: the last one whose top has passed a line near the top of the screen
   let subnavUpdate = null;
   function bindSubnav() {
-    const links = $$('.subnav a'); if (!links.length) { subnavUpdate = null; return; }
+    const bar = $('.subnav-inner'), links = $$('.subnav a'); if (!links.length) { subnavUpdate = null; return; }
     const secs = links.map(l => document.getElementById(l.dataset.sec)).filter(Boolean);
-    const set = id => links.forEach(l => l.classList.toggle('on', l.dataset.sec === id));
-    subnavUpdate = () => {
+    let active = null, goal = false, goalTimer = 0;
+    // The bar scrolls sideways when the buttons don't fit: the current one goes to the middle (or as close as the ends allow)
+    const center = smooth => {
+      const l = links.find(x => x.dataset.sec === active); if (!l) return;
+      const b = bar.getBoundingClientRect(), r = l.getBoundingClientRect();
+      bar.scrollTo({ left: bar.scrollLeft + (r.left + r.width / 2) - (b.left + b.width / 2), behavior: smooth && !reduceMotion ? 'smooth' : 'auto' });
+    };
+    const edges = () => {
+      bar.classList.toggle('more-left', bar.scrollLeft > 2);
+      bar.classList.toggle('more-right', bar.scrollLeft < bar.scrollWidth - bar.clientWidth - 2);
+      bar.classList.toggle('can-scroll', bar.scrollWidth > bar.clientWidth + 2);
+    };
+    const set = (id, smooth = true) => {
+      if (id === active) return;
+      active = id;
+      links.forEach(l => { const on = l.dataset.sec === id; l.classList.toggle('on', on); if (on) l.setAttribute('aria-current', 'true'); else l.removeAttribute('aria-current'); });
+      center(smooth);
+    };
+    const holdGoal = ms => { clearTimeout(goalTimer); goalTimer = setTimeout(() => { goal = false; }, ms); };
+    subnavUpdate = first => {
+      if (goal) { holdGoal(160); return; }                    // travelling to a clicked section: ignore the ones passed on the way
       const line = Math.max(innerHeight * 0.35, 170);
       let cur = secs[0];
       secs.forEach(sec => { if (sec.getBoundingClientRect().top <= line) cur = sec; });
       const atBottom = innerHeight + scrollY >= document.documentElement.scrollHeight - 4;
       const last = secs[secs.length - 1];
       if (atBottom && last.getBoundingClientRect().top < innerHeight) cur = last;
-      set(cur.id);
+      set(cur.id, first !== true);
     };
     // jump without writing #section into the address, so a reload starts at the top of the page
     links.forEach(l => l.addEventListener('click', e => {
       const sec = document.getElementById(l.dataset.sec); if (!sec) return;
       e.preventDefault(); set(l.dataset.sec);
-      sec.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth' });
+      goal = true; holdGoal(400);
+      scrollTo({ top: sec.getBoundingClientRect().top + scrollY - (parseFloat(getComputedStyle(sec).scrollMarginTop) || 0), behavior: reduceMotion ? 'auto' : 'smooth' });
     }));
-    subnavUpdate();
+    ['wheel', 'touchstart', 'keydown'].forEach(ev => addEventListener(ev, () => { goal = false; }, { passive: true }));
+
+    // Mouse: drag the bar or use the wheel over it (touch screens already scroll it with the finger)
+    let from = null, moved = false;
+    bar.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse' && e.button === 0 && bar.scrollWidth > bar.clientWidth) { from = { x: e.clientX, left: bar.scrollLeft }; moved = false; } });
+    addEventListener('pointermove', e => {
+      if (!from) return;
+      if (!moved && Math.abs(e.clientX - from.x) < 5) return;
+      moved = true; bar.classList.add('dragging');
+      bar.scrollLeft = from.left - (e.clientX - from.x);
+    });
+    addEventListener('pointerup', () => { from = null; bar.classList.remove('dragging'); });
+    bar.addEventListener('click', e => { if (moved) { e.preventDefault(); e.stopPropagation(); moved = false; } }, true);   // a drag is not a click
+    bar.addEventListener('dragstart', e => e.preventDefault());
+    bar.addEventListener('wheel', e => {
+      if (e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+      const d = e.deltaY * (e.deltaMode === 1 ? 32 : 1), max = bar.scrollWidth - bar.clientWidth;
+      if ((d < 0 && bar.scrollLeft <= 1) || (d > 0 && bar.scrollLeft >= max - 1)) return;   // at the end: let the page scroll
+      e.preventDefault(); bar.scrollLeft += d;
+    }, { passive: false });
+
+    bar.addEventListener('scroll', edges, { passive: true });
+    addEventListener('resize', () => { if (bar.isConnected) { center(false); edges(); } });
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { center(false); edges(); });
+    subnavUpdate(true); edges();
   }
 
   function bindTilt() {

@@ -273,7 +273,10 @@ body.scrolled #site-header { background: rgba(var(--bg-rgb), .78); backdrop-filt
 
 /* ---------- sub-nav ---------- */
 .subnav { position: sticky; top: 60px; z-index: 30; background: rgba(var(--bg-rgb), .82); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-block: 1px solid var(--line); }
-.subnav-inner { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; padding: 8px 0; }
+.subnav-inner { --l: 0px; --r: 0px; display: flex; gap: 4px; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; padding: 8px 0;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 var(--l), #000 calc(100% - var(--r)), transparent); mask-image: linear-gradient(90deg, transparent, #000 var(--l), #000 calc(100% - var(--r)), transparent); }
+.subnav-inner.more-left { --l: 36px; } .subnav-inner.more-right { --r: 36px; }   /* faded edge = there are more buttons on that side */
+.subnav-inner.can-scroll { cursor: grab; } .subnav-inner.dragging { cursor: grabbing; user-select: none; } .subnav-inner.dragging a { pointer-events: none; }
 .subnav-inner::-webkit-scrollbar { display: none; }
 .subnav a { flex: none; text-decoration: none; padding: 7px 14px; border-radius: 999px; font-weight: 600; font-size: 14px; color: var(--muted); transition: all .25s; }
 .subnav a:hover { color: var(--text); }
